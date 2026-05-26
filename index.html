@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流行語圖鑑 3.0 - 跨世代華爾滋</title>
+    <style>
+        :root {
+            --old-color: #8d6e63;
+            --new-color: #5e35b1;
+            --success-color: #43a047;
+            --bg-color: #fff9f0; /* 溫暖的象牙白 */
+            --card-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* 音樂控制區 */
+        .music-control {
+            position: fixed; top: 20px; right: 20px;
+            background: white; padding: 10px 20px;
+            border-radius: 50px; box-shadow: var(--card-shadow);
+            display: flex; align-items: center; gap: 10px; z-index: 100;
+        }
+
+        /* 標題與引導 */
+        header { text-align: center; margin-top: 40px; }
+        h1 { font-size: 32pt; color: #5d4037; }
+        .tutorial { font-size: 16pt; color: #8d6e63; margin-bottom: 20px; }
+
+        .workbench {
+            display: flex; align-items: center; gap: 20px;
+            background: rgba(255, 255, 255, 0.8); padding: 30px;
+            border-radius: 30px; box-shadow: var(--card-shadow);
+            border: 2px solid #efebe9;
+        }
+
+        .slot {
+            width: 130px; height: 130px; border: 3px solid #d7ccc8;
+            border-radius: 20px; background: white;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 40pt; transition: 0.3s; cursor: pointer;
+        }
+        .slot.active { border-color: #ffb74d; box-shadow: 0 0 15px rgba(255,183,77,0.5); }
+        .slot-label { font-size: 12pt; color: #a1887f; margin-top: 5px; }
+
+        .btn-mix {
+            background: linear-gradient(135deg, #d4a373, #faedcd);
+            color: #5d4037; border: 2px solid #d4a373; padding: 15px 60px;
+            font-size: 20pt; border-radius: 50px; cursor: pointer;
+            font-weight: bold; margin: 30px 0; transition: 0.2s;
+        }
+        .btn-mix:hover { transform: scale(1.05); background: #d4a373; color: white; }
+
+        /* 圖鑑區 */
+        .section-title { font-size: 18pt; color: #5d4037; align-self: center; margin: 20px 0; }
+        .gallery {
+            display: flex; flex-wrap: wrap; gap: 10px; max-width: 700px; justify-content: center;
+        }
+        .badge {
+            padding: 8px 15px; border-radius: 10px; background: #e0e0e0;
+            color: #9e9e9e; font-size: 14pt; transition: 0.3s;
+        }
+        .badge.unlocked { background: #d4a373; color: white; }
+
+        /* 物品清單 */
+        .inventory-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 15px; width: 100%; max-width: 800px; margin-top: 30px;
+        }
+        .card {
+            background: white; padding: 15px; border-radius: 15px; text-align: center;
+            box-shadow: var(--card-shadow); cursor: pointer; border-bottom: 5px solid #ddd;
+        }
+        .card.old { border-color: var(--old-color); }
+        .card.new { border-color: var(--new-color); }
+        .card-emoji { font-size: 35pt; }
+        .card-name { font-size: 16pt; display: block; font-weight: bold; margin-top: 5px; }
+
+        /* 彈窗 */
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal {
+            background: white; width: 85%; max-width: 500px; padding: 40px;
+            border-radius: 30px; text-align: center;
+        }
+        .modal-text { font-size: 18pt; line-height: 1.6; text-align: left; margin: 20px 0; }
+        .btn-close {
+            background: #5d4037; color: white; border: none; padding: 12px 40px;
+            font-size: 18pt; border-radius: 10px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 背景音樂控制 -->
+<div class="music-control">
+    <span style="font-size: 18pt;">🎵</span>
+    <button onclick="toggleMusic()" id="musicBtn" style="font-size: 14pt; padding: 5px 15px; border-radius: 20px; cursor: pointer; border: 1px solid #ddd;">播放音樂</button>
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+        您的瀏覽器不支持音頻播放。
+    </audio>
+</div>
+
+<header>
+    <h1>時空交換圖鑑 3.0</h1>
+    <p class="tutorial">🕰️ 傳統智慧 + 🚀 現代科技 = 💡 世代新火花</p>
+</header>
+
+<div class="workbench">
+    <div class="slot" id="slot-old" onclick="remove('old')"><span id="e-old">？</span><div class="slot-label">回憶物品</div></div>
+    <div style="font-size: 30pt; color: #d4a373;">+</div>
+    <div class="slot" id="slot-new" onclick="remove('new')"><span id="e-new">？</span><div class="slot-label">現代科技</div></div>
+</div>
+
+<button class="btn-mix" onclick="mix()">開始交換</button>
+
+<div class="section-title">🏆 收藏進度：<span id="score">0</span> / 8</div>
+<div class="gallery" id="gallery">
+    <!-- 圖鑑標籤會由 JS 自動生成 -->
+</div>
+
+<div class="inventory-grid">
+    <!-- 傳統 -->
+    <div class="card old" onclick="pick('old', '✉️', '寫信')"><span class="card-emoji">✉️</span><span class="card-name">寫信</span></div>
+    <div class="card old" onclick="pick('old', '🍵', '泡茶')"><span class="card-emoji">🍵</span><span class="card-name">泡茶</span></div>
+    <div class="card old" onclick="pick('old', '📺', '老電視')"><span class="card-emoji">📺</span><span class="card-name">老電視</span></div>
+    <div class="card old" onclick="pick('old', '👵', '長輩叮嚀')"><span class="card-emoji">👵</span><span class="card-name">長輩叮嚀</span></div>
+    <div class="card old" onclick="pick('old', '🚲', '自己跑腿')"><span class="card-emoji">🚲</span><span class="card-name">自己跑腿</span></div>
+    <div class="card old" onclick="pick('old', '🎣', '放長線')"><span class="card-emoji">🎣</span><span class="card-name">放長線</span></div>
+    <!-- 現代 -->
+    <div class="card new" onclick="pick('new', '📱', '智慧手機')"><span class="card-emoji">📱</span><span class="card-name">智慧手機</span></div>
+    <div class="card new" onclick="pick('new', '📹', '短影片')"><span class="card-emoji">📹</span><span class="card-name">短影片</span></div>
+    <div class="card new" onclick="pick('new', '🌐', '網際網路')"><span class="card-emoji">🌐</span><span class="card-name">網際網路</span></div>
+    <div class="card new" onclick="pick('new', '❤️', '網路戀愛')"><span class="card-emoji">❤️</span><span class="card-name">網路戀愛</span></div>
+</div>
+
+<div class="overlay" id="overlay">
+    <div class="modal">
+        <div id="m-emoji" style="font-size: 60pt;">✨</div>
+        <h2 id="m-title" style="font-size: 28pt; color: #d4a373;"></h2>
+        <div id="m-text" class="modal-text"></div>
+        <button class="btn-close" onclick="closeM()">收下了！</button>
+    </div>
+</div>
+
+<script>
+    let sOld = null, sNew = null;
+    let unlocked = new Set();
+
+    const data = {
+        "寫信+智慧手機": { id: "T", name: "Threads", e: "🧵", d: "現在年輕人不寫信，都在 Threads 發碎碎唸。這叫「發脆」，是他們現在最流行的心事本！" },
+        "泡茶+智慧手機": { id: "C", name: "Chill", e: "😎", d: "以前喝茶是為了放鬆，現在年輕人說 Chill。就是指心情非常放鬆、慵懶的最高境界。" },
+        "老電視+短影片": { id: "Y", name: "Y2K", e: "📟", d: "年輕人現在迷上 2000 年那種老電視的雜訊美感，他們覺得這種「復古科技風」超級時髦！" },
+        "長輩叮嚀+智慧手機": { id: "M", name: "情緒價值", e: "🫂", d: "長輩常給的溫暖安慰，現在年輕人稱之為「提供情緒價值」。代表你能理解並支持他們的心情。" },
+        "自己跑腿+網際網路": { id: "D", name: "外送平台", e: "🛵", d: "以前要自己騎車買麵，現在手機按一下，外送員就送到門口。這就是 Z 世代的「懶人經濟」。" },
+        "放長線+網路戀愛": { id: "S", name: "暈船", e: "🚢", d: "以前說放長線釣大魚，現在年輕人如果太快愛上網路對象且無法自拔，就叫作「暈船」！" },
+        "老電視+智慧手機": { id: "N", name: "Netflix", e: "🎬", d: "現在不用等電視台播映，手機點開就像擁有一個巨大的「隨選電影院」，想看什麼隨時都有。" },
+        "寫信+短影片": { id: "R", name: "Reels", e: "🎞️", d: "以前寫信分享生活，現在年輕人拍 15 秒的音樂短片分享。這就是他們的動態日記！" }
+    };
+
+    // 初始化圖鑑
+    const gBox = document.getElementById('gallery');
+    Object.values(data).forEach(item => {
+        const span = document.createElement('span');
+        span.className = 'badge';
+        span.id = `g-${item.id}`;
+        span.innerText = `${item.e} ${item.name}`;
+        gBox.appendChild(span);
+    });
+
+    function pick(t, e, n) {
+        if(t==='old'){ sOld=n; document.getElementById('e-old').innerText=e; document.getElementById('slot-old').classList.add('active'); }
+        else { sNew=n; document.getElementById('e-new').innerText=e; document.getElementById('slot-new').classList.add('active'); }
+    }
+
+    function remove(t) {
+        if(t==='old'){ sOld=null; document.getElementById('e-old').innerText='？'; document.getElementById('slot-old').classList.remove('active'); }
+        else { sNew=null; document.getElementById('e-new').innerText='？'; document.getElementById('slot-new').classList.remove('active'); }
+    }
+
+    function mix() {
+        if(!sOld || !sNew) return alert("請先選好兩樣東西喔！");
+        const res = data[`${sOld}+${sNew}`];
+        if(res) {
+            document.getElementById('m-emoji').innerText = res.e;
+            document.getElementById('m-title').innerText = `解鎖：${res.name}`;
+            document.getElementById('m-text').innerText = res.d;
+            unlocked.add(res.id);
+            document.getElementById(`g-${res.id}`).classList.add('unlocked');
+            document.getElementById('score').innerText = unlocked.size;
+        } else {
+            document.getElementById('m-emoji').innerText = "💡";
+            document.getElementById('m-title').innerText = "有趣的嘗試！";
+            document.getElementById('m-text').innerText = "雖然沒變出流行語，但你正在跨出代溝的一大步！換個組合試試看？";
+        }
+        document.getElementById('overlay').style.display='flex';
+    }
+
+    function closeM() { document.getElementById('overlay').style.display='none'; remove('old'); remove('new'); }
+
+    function toggleMusic() {
+        const m = document.getElementById('bgMusic');
+        const b = document.getElementById('musicBtn');
+        if(m.paused) { m.play(); b.innerText="暫停音樂"; }
+        else { m.pause(); b.innerText="播放音樂"; }
+    }
+</script>
+
+</body>
+</html>
